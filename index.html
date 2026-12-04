@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cyber Safety Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="brand">Cyber Safety Quiz</div>
+
+  <section id="start">
+    <h1>Would you click this?</h1>
+    <p class="lead">Thieves now reach us through SMS, WhatsApp and calls. Each quiz picks a fresh, shuffled set of questions to test how well you spot online scams and protect your accounts.</p>
+    <div class="sms" aria-label="Example scam message">
+      <small>SMS from VM-BKALRT</small>
+      <div class="bubble">Dear customer, your bank account will be blocked today. Update KYC now:
+        <span class="link">bank-kyc-update.in/verify</span>
+        <div class="ask">Real or scam?</div>
+      </div>
+    </div>
+    <div class="lens" role="group" aria-label="Number of questions"><span>Questions:</span>
+      <button class="len" type="button" data-n="5" aria-pressed="false">5</button>
+      <button class="len" type="button" data-n="10" aria-pressed="true">10</button>
+      <button class="len" type="button" data-n="15" aria-pressed="false">15</button>
+      <button class="len" type="button" data-n="20" aria-pressed="false">20</button>
+      <button class="len" type="button" data-n="20" aria-pressed="false">20</button>
+    </div>
+    <button class="btn" id="startBtn">Start the quiz</button>
+    <p class="meta" id="seenInfo"></p>
+  </section>
+
+  <section id="quiz" class="hidden" aria-live="polite">
+    <div class="top"><span id="qcount"></span><span id="qscore"></span><button class="quit" id="quitBtn" type="button">Quit</button></div>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+    <h2 id="qtext"></h2>
+    <div class="opts" id="opts"></div>
+    <div id="why" class="why hidden"></div>
+    <button class="btn" id="nextBtn" disabled>Next question</button>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="badge" id="rBadge"></div>
+    <h1>Your score</h1>
+    <div class="score" id="rScore"></div>
+    <p class="lead" id="rMsg"></p>
+    <div class="tips">
+      <h3>If you are ever cheated online</h3>
+      <ul>
+        <li>Call the National Cyber Crime Helpline <strong>1930</strong> immediately. Fast reports can freeze the money.</li>
+        <li>File a complaint at <strong>cybercrime.gov.in</strong>.</li>
+        <li>Call your bank to block cards and change passwords.</li>
+      </ul>
+    </div>
+    <h3>Your answers</h3>
+    <div class="review" id="review"></div>
+    <div class="row">
+      <button class="btn" id="againBtn">New quiz, fresh questions</button>
+      <button class="btn ghost" id="homeBtn">Back to start</button>
+    </div>
+  </section>
+</main>
+
+<script src="questions.js"></script>
+<script>if(!window.BANK){document.body.innerHTML='<div style="font:18px system-ui;padding:30px;max-width:560px;margin:auto"><h2>Files not found</h2><p>Keep index.html, style.css, questions.js and script.js together in the SAME folder with these exact names, then open index.html again. Or open cyber-safety-quiz.html, which works alone.</p></div>';}</script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cyber Safety Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF3F2; --card:#FFFFFF; --ink:#14213D; --muted:#4F5D75; --line:#CBD6D4;
+  --accent:#2F5BEA; --accent-ink:#FFFFFF; --ok:#17794D; --ok-bg:#DDF3E8; --bad:#B3261E; --bad-bg:#FBE3E1; --warn:#FFE9A8;
+  --head:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif; --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0F1A2B; --card:#18263B; --ink:#EAF0F7; --muted:#A5B3C7; --line:#2C3D57; --accent:#7C9BFF; --accent-ink:#0F1A2B; --ok:#6EDBA4; --ok-bg:#12382A; --bad:#FF9C94; --bad-bg:#432024; --warn:#4A3F14;}
+}
+:root[data-theme="dark"]{--bg:#0F1A2B; --card:#18263B; --ink:#EAF0F7; --muted:#A5B3C7; --line:#2C3D57; --accent:#7C9BFF; --accent-ink:#0F1A2B; --ok:#6EDBA4; --ok-bg:#12382A; --bad:#FF9C94; --bad-bg:#432024; --warn:#4A3F14;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:28px 18px 56px}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
+h1{font-size:clamp(2.2rem,7vw,3.4rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.4rem,4.5vw,1.9rem);font-weight:700;line-height:1.25}
+p{margin:0}
+.brand{font-family:var(--head);font-weight:700;margin-bottom:26px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:13px 24px;font-weight:600;font-size:1rem}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+
+/* start screen */
+.lead{margin:16px 0 26px;color:var(--muted);max-width:52ch}
+.sms{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 26px;max-width:460px}
+.sms small{display:block;color:var(--muted);margin-bottom:6px}
+.sms .bubble{background:var(--bg);border-radius:14px 14px 14px 4px;padding:12px 14px}
+.sms .link{color:var(--bad);font-weight:600;text-decoration:underline;word-break:break-all}
+.sms .ask{margin-top:10px;font-weight:600}
+.meta{margin-top:18px;color:var(--muted);font-size:.95rem}
+
+/* quiz */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--muted);font-weight:500}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:26px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.opts{display:grid;gap:10px;margin:22px 0}
+.opt{text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.85rem}
+.opt[disabled]{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.ok b{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt.bad b{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.why{border-left:5px solid var(--ok);background:var(--card);padding:14px 16px;border-radius:0 12px 12px 0;margin-bottom:20px}
+.why.no{border-color:var(--bad)}
+.why strong{display:block;margin-bottom:2px}
+
+/* result */
+.score{font-family:var(--head);font-weight:800;font-size:clamp(3.2rem,16vw,5.5rem);line-height:1;margin:18px 0 6px}
+.badge{display:inline-block;background:var(--warn);padding:6px 14px;border-radius:99px;font-weight:600;margin-bottom:14px}
+.tips{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:22px 0}
+.tips h3{font-size:1.15rem;margin-bottom:8px}
+.tips ul{margin:0;padding-left:20px}
+.tips li{margin:5px 0}
+.review{margin:22px 0;display:grid;gap:8px}
+.review div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;gap:10px}
+.review span{flex:none;font-weight:700}
+.review .r-ok span{color:var(--ok)} .review .r-no span{color:var(--bad)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.lens{display:flex;gap:8px;margin:0 0 18px;align-items:center;flex-wrap:wrap;font-weight:500}
+.len{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 18px;font-weight:600}
+.len[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.quit{background:none;border:0;color:var(--muted);text-decoration:underline;padding:4px 6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body{background:radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 45%),radial-gradient(circle at 0% 100%,color-mix(in srgb,var(--ok) 12%,transparent),transparent 40%),var(--bg);background-attachment:fixed}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Cyber Safety Quiz</div>
+
+  <section id="start">
+    <h1>Would you click this?</h1>
+    <p class="lead">Thieves now reach us through SMS, WhatsApp and calls. Each quiz picks a fresh, shuffled set of questions to test how well you spot online scams and protect your accounts.</p>
+    <div class="sms" aria-label="Example scam message">
+      <small>SMS from VM-BKALRT</small>
+      <div class="bubble">Dear customer, your bank account will be blocked today. Update KYC now:
+        <span class="link">bank-kyc-update.in/verify</span>
+        <div class="ask">Real or scam?</div>
+      </div>
+    </div>
+    <div class="lens" role="group" aria-label="Number of questions"><span>Questions:</span>
+      <button class="len" type="button" data-n="5" aria-pressed="false">5</button>
+      <button class="len" type="button" data-n="10" aria-pressed="true">10</button>
+      <button class="len" type="button" data-n="15" aria-pressed="false">15</button>
+      <button class="len" type="button" data-n="20" aria-pressed="false">20</button>
+      <button class="len" type="button" data-n="20" aria-pressed="false">20</button>
+    </div>
+    <button class="btn" id="startBtn">Start the quiz</button>
+    <p class="meta" id="seenInfo"></p>
+  </section>
+
+  <section id="quiz" class="hidden" aria-live="polite">
+    <div class="top"><span id="qcount"></span><span id="qscore"></span><button class="quit" id="quitBtn" type="button">Quit</button></div>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+    <h2 id="qtext"></h2>
+    <div class="opts" id="opts"></div>
+    <div id="why" class="why hidden"></div>
+    <button class="btn" id="nextBtn" disabled>Next question</button>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="badge" id="rBadge"></div>
+    <h1>Your score</h1>
+    <div class="score" id="rScore"></div>
+    <p class="lead" id="rMsg"></p>
+    <div class="tips">
+      <h3>If you are ever cheated online</h3>
+      <ul>
+        <li>Call the National Cyber Crime Helpline <strong>1930</strong> immediately. Fast reports can freeze the money.</li>
+        <li>File a complaint at <strong>cybercrime.gov.in</strong>.</li>
+        <li>Call your bank to block cards and change passwords.</li>
+      </ul>
+    </div>
+    <h3>Your answers</h3>
+    <div class="review" id="review"></div>
+    <div class="row">
+      <button class="btn" id="againBtn">New quiz, fresh questions</button>
+      <button class="btn ghost" id="homeBtn">Back to start</button>
+    </div>
+  </section>
+</main>
+
+<script>
+window.BANK = [
+    {q:"You get an SMS saying your bank account will be blocked unless you update KYC through a link. What do you do?",
+     o:["Click the link and update quickly","Ignore the link and check with the bank’s official app or branch","Forward it to friends as a warning, with the link","Reply to the sender asking if it is real"],
+     a:1,e:"Banks do not ask for KYC updates through SMS links. Scammers create urgency so you act without thinking. Use only the official app or visit the branch."},
+    {q:"Which of these is the strongest password?",
+     o:["Password@123","Hyderabad2024","Tr!pod-Mango-Rain-47-Lamp","Your date of birth"],
+     a:2,e:"A long passphrase of random words with numbers and symbols is hard to guess. Names, places and birthdays are the first things attackers try."},
+    {q:"A caller says they are from your bank and asks for the OTP that just reached your phone. What should you do?",
+     o:["Share it, since they are from the bank","Share only the last 3 digits","Never share it and hang up","Share it if they know your name"],
+     a:2,e:"An OTP is a key to your money. No genuine bank, company or government officer will ever ask for it. Anyone who does is a fraudster."},
+    {q:"What does the padlock icon in the browser address bar tell you?",
+     o:["The website is 100% safe and genuine","The connection is encrypted, but the site can still be fake","The site has no advertisements","The site was made by the government"],
+     a:1,e:"The padlock only means your data is encrypted in transit. Scam sites can have it too. Always read the web address carefully."},
+    {q:"You receive a message: “You won ₹25 lakh in a lucky draw! Pay ₹5,000 processing fee to claim.” This is most likely:",
+     o:["A genuine prize","A scam asking for advance payment","A bank offer","A government scheme"],
+     a:1,e:"Real prizes never ask you to pay first. Advance-fee lottery scams cost people lakhs every year."},
+    {q:"Which extra step best protects your email or social media account even if your password leaks?",
+     o:["Using the same password everywhere","Two-factor authentication (2FA)","Logging out every hour","Making your profile public"],
+     a:1,e:"With 2FA, a stolen password alone is not enough to get in. Turn it on for email, banking and social media."},
+    {q:"You are at a railway station and need to charge your phone. The safest option is:",
+     o:["A public USB charging point","Your own charger and power socket, or a power bank","Any cable someone offers you","Any free Wi-Fi charging hub"],
+     a:1,e:"Public USB ports can be used to steal data or install malware (“juice jacking”). Carry your own charger or a power bank."},
+    {q:"Someone you do not know sends a QR code and says, “Scan this to receive money.” What is the truth?",
+     o:["Scanning a QR code always adds money to your account","You never need to scan a QR code or enter a PIN to receive money","It is safe if the person is polite","It is safe if the amount is small"],
+     a:1,e:"Receiving money needs no PIN and no scan. Scanning a QR code or entering your UPI PIN sends money out of your account."},
+    {q:"You are on free public Wi-Fi at a cafe. Which activity is the riskiest?",
+     o:["Reading the news","Logging in to net banking","Watching a video","Checking cricket scores"],
+     a:1,e:"Public networks can be watched by others. Avoid banking and payments on them. Use mobile data instead."},
+    {q:"A friend messages on WhatsApp urgently asking you to send ₹10,000, saying their phone is broken. What should you do?",
+     o:["Send it, because they are a friend","Call your friend on their usual number to confirm first","Send half the amount","Ask them to send a selfie"],
+     a:1,e:"Scammers hack or clone accounts and pose as friends. A quick voice call is the best check, because photos can be faked."},
+    {q:"Which of these is a sign of a phishing email?",
+     o:["It uses your name and arrives at the usual time","Spelling mistakes, a sender address that looks slightly off, and threats to act now","It has the company logo","It comes from your contacts list"],
+     a:1,e:"Phishing emails copy logos easily. Look for odd sender addresses, spelling errors, urgent threats and unexpected attachments."},
+    {q:"Your phone shows an update for an app you use. Where should you install it from?",
+     o:["A link sent on WhatsApp","The official Play Store or App Store","A website that offers a free “mod” version","A file shared by a stranger"],
+     a:1,e:"Apps from outside the official stores often hide malware that steals messages and bank details. Update only from official stores."}
+,
+  {q:"A person on a video call says they are a police officer, claims you are under “digital arrest” and demands money to settle the case. What is this?",o:["A genuine legal process","A scam. No agency arrests anyone over video call or takes money online","A court notice you must obey","A bank verification"],a:1,e:"“Digital arrest” does not exist in Indian law. Hang up, do not pay, and report it on 1930."},
+  {q:"A caller tells you to install AnyDesk or TeamViewer so they can “fix” a refund problem. What happens if you do?",o:["Nothing, it is only a support tool","They can see your screen and control your phone, including banking apps","Your phone gets faster","You get the refund faster"],a:1,e:"Remote access apps give full control to the caller. Never install them at the request of an unknown person."},
+  {q:"You search for a company’s customer care number online and call the first number you find. What is the risk?",o:["None, search results are always verified","Scammers post fake numbers that appear in search results","The call will be recorded","The number will be busy"],a:1,e:"Fake customer care numbers are a common trap. Get the number from the company’s official app or website."},
+  {q:"A courier company calls saying a parcel in your name has illegal items and you must pay or talk to “officials”. What should you do?",o:["Pay immediately to avoid arrest","Stay calm, do not pay, and verify with the real courier company","Share your Aadhaar details","Give them your bank PIN"],a:1,e:"Parcel and customs scams use fear. Real agencies do not demand payment over phone calls."},
+  {q:"What is ransomware?",o:["A free antivirus tool","Malware that locks your files and demands money to unlock them","A type of Wi-Fi router","A social media app"],a:1,e:"Ransomware encrypts your data. Regular offline backups are the best protection, because you can restore without paying."},
+  {q:"Why should you keep your phone and apps updated?",o:["Updates only change the app colours","Updates fix security holes that attackers exploit","Updates use up your storage on purpose","Updates are required by your mobile operator"],a:1,e:"Many attacks target old, known bugs. Updates patch them, so turn on automatic updates."},
+  {q:"A job offer says you will earn ₹5,000 a day by liking videos, but first you must deposit money for a “task pack”. This is:",o:["A good work-from-home chance","A task scam that steals your deposit","A government internship","A normal registration fee"],a:1,e:"Genuine employers never ask you to pay to get work. Fake task and part-time job scams are growing fast."},
+  {q:"A stranger on social media threatens to leak your private photos unless you pay. What is the best response?",o:["Pay once to end it","Do not pay, stop replying, keep screenshots, and report to 1930 or cybercrime.gov.in","Delete your account and say nothing","Send more photos to show you are friendly"],a:1,e:"Paying never ends sextortion, it leads to more demands. Keep evidence, tell a trusted adult and report it."},
+  {q:"Suddenly your phone loses network signal and you cannot call or receive an OTP, even though you did not do anything. This could be a sign of:",o:["A SIM swap attack","A clean phone","A new wallpaper","A faster network"],a:0,e:"In a SIM swap, a fraudster takes over your number to receive your OTPs. Contact your operator and bank at once."},
+  {q:"Which habit makes your accounts easiest to hack?",o:["Using one password for every site","Using a password manager","Turning on 2FA","Using a different password for each site"],a:0,e:"If one site leaks, attackers try the same password everywhere. Use a unique password for each account."},
+  {q:"You get an email with an unexpected attachment named “Invoice.exe”. What should you do?",o:["Open it to check","Do not open it, and delete or report it","Forward it to colleagues","Rename the file and open it"],a:1,e:".exe files can run malware. Be careful with any unexpected attachment, even if the sender looks familiar."},
+  {q:"Which is the safest screen lock for your phone?",o:["No lock","A swipe pattern anyone can watch","A strong PIN or biometric lock, with auto-lock turned on","1234"],a:2,e:"If your phone is lost or stolen, the lock is the first wall protecting your apps and money."},
+  {q:"An online shop offers a brand-new smartphone at 80% off, payable only by UPI to a personal number. What is the safe conclusion?",o:["Great deal, pay now","Very likely fake. Too-good prices and personal-number payments are red flags","Safe if the site has nice photos","Safe if it has many likes"],a:1,e:"Fake shopping sites copy photos and use extreme discounts. Buy from trusted sellers with buyer protection."},
+  {q:"Before using an ATM, which check helps you avoid card skimmers?",o:["Look for loose or unusual parts on the card slot and keypad","Press the keys hard","Let a stranger help you","Use the ATM with the longest queue"],a:0,e:"Skimmers are fitted over the card slot. Also cover the keypad while typing your PIN."},
+  {q:"Which of these should you never post publicly on social media?",o:["Your favourite movie","Photos of your Aadhaar card, tickets or boarding pass","A festival greeting","A photo of your pet"],a:1,e:"Documents and tickets contain details that can be used for identity theft. Share personal information sparingly."},
+  {q:"A loan app asks for access to your contacts, photos and messages before giving a small loan. What should you do?",o:["Allow everything to get the loan","Avoid it. Illegal loan apps misuse data to harass borrowers","Allow it but only on weekdays","Share it with friends too"],a:1,e:"Predatory loan apps blackmail people using stolen contacts. Borrow only from RBI-registered lenders."},
+  {q:"What is “vishing”?",o:["Scams carried out through voice calls","A type of video game","A faster Wi-Fi standard","A browser setting"],a:0,e:"Vishing means voice phishing. Fraudsters pretend to be banks or officials on the phone to get your details."},
+  {q:"Why is it good to take regular backups of your important files?",o:["It makes your phone heavier","You can recover your data after loss, theft or ransomware","It deletes viruses automatically","It improves your internet speed"],a:1,e:"A backup stored away from your device means one bad day does not mean lost photos and documents."},
+  {q:"Someone at school keeps posting hurtful comments about a classmate online. What is the right action?",o:["Join in, since it is only a joke","Do not join, support the person, and report the posts","Share the comments","Ignore it forever"],a:1,e:"Cyberbullying causes real harm. Reporting it and supporting the victim helps stop it."},
+  {q:"What is a deepfake?",o:["A video or audio changed by AI to look and sound like a real person","A very deep password","A kind of antivirus","A slow internet connection"],a:0,e:"Deepfakes can fake a relative’s voice or a celebrity’s face to cheat you. Verify surprising messages through another channel."},
+  {q:"You get a link in a message that says “Click to get free 5GB data from your operator”. What is the best step?",o:["Click at once before it expires","Do not click. Check offers only in your operator’s official app","Forward it to ten friends","Enter your bank details to claim"],a:1,e:"Free-offer links usually lead to fake pages that steal logins or install malware."},
+  {q:"When you finish using a shared or public computer, you should:",o:["Just close the browser tab","Log out of all accounts and never save passwords on it","Leave it logged in for the next person","Save your passwords in the browser"],a:1,e:"A shared computer can keep your sessions and saved logins. Always log out fully."},
+  {q:"Your UPI app shows a “collect request” from a stranger. What should you do?",o:["Approve it, it will bring money","Decline it. Approving a collect request sends money out","Approve it with a small amount","Share the PIN with the stranger"],a:1,e:"A collect request asks you to pay. You never need to approve or enter a PIN to receive money."},
+  {q:"Which of these is a safe way to download a mobile app?",o:["Open the official store and check the developer name and reviews","Install an APK sent by a friend","Use a link from a pop-up ad","Download from a random site"],a:0,e:"Check the developer, number of downloads and reviews. Fake apps copy the names and logos of real ones."},
+  {q:"A website’s address is “paytm-secure-login.com”. How should you treat it?",o:["Trust it because it says Paytm","Be suspicious. The real address is the official domain, not a lookalike","Trust it because it says secure","Trust it if it loads fast"],a:1,e:"Scammers add words like secure or login to a brand name. Always check the exact domain."},
+  {q:"What does a VPN do on public Wi-Fi?",o:["It encrypts your traffic so others on the network cannot easily read it","It makes the Wi-Fi free","It removes all viruses","It stops all phishing"],a:0,e:"A VPN protects data in transit, but it cannot stop you from falling for phishing or installing malware."},
+  {q:"Why should you switch off Bluetooth when you are not using it in a crowded place?",o:["Attackers nearby can try to connect or send unwanted files","It makes the phone louder","It blocks incoming calls","It saves mobile data"],a:0,e:"An open Bluetooth connection gives nearby attackers a chance. Turn it on only when needed."},
+  {q:"How can you check where a link really goes on a computer before clicking it?",o:["Hover the mouse over it and read the real address","Click it and see","Trust the text shown","Check the font colour"],a:0,e:"The text of a link can say anything. The real address appears when you hover over it."},
+  {q:"A colleague asks for your password to finish something quickly. What should you do?",o:["Share it and change it later","Refuse. Passwords are personal and should never be shared","Share only half of it","Write it on a note for them"],a:1,e:"Anything done with your password is traced to you. Use shared access features instead."},
+  {q:"Where is the safest place to keep many passwords?",o:["A sticky note on your monitor","A reputable password manager","A WhatsApp chat with yourself","A photo in your gallery"],a:1,e:"A password manager creates and stores strong unique passwords behind one strong master password."},
+  {q:"Why should you check app permissions?",o:["Apps should only get the access they need, for example a torch app does not need your contacts","Apps run faster","It gives free storage","It improves the camera"],a:0,e:"Extra permissions are a warning sign. Deny anything that does not match what the app does."},
+  {q:"Why is posting live holiday photos with a location tag risky?",o:["It tells strangers your home may be empty","It uses more data","It removes your followers","It turns off 2FA"],a:0,e:"Share trip photos after you return, and limit who can see your posts."},
+  {q:"A friend request comes from a profile with no posts and a glamorous photo, who quickly starts chatting and asks for money. What is it likely to be?",o:["A fake profile used for romance or money scams","A famous person","A real old friend","A software update"],a:0,e:"Fake profiles build trust fast and then ask for money. Do not send money to people you have never met."},
+  {q:"A WhatsApp group promises guaranteed 30% monthly returns on crypto trading. What is true?",o:["It is safe because many people have joined","Guaranteed high returns are a classic sign of fraud","It is approved by SEBI","It is backed by banks"],a:1,e:"No genuine investment can guarantee high returns. Check that the platform is registered before investing."},
+  {q:"An email seems to be from your boss, sent from a Gmail address, and urgently asks you to buy gift cards. What should you do?",o:["Buy them quickly","Check with your boss through another channel and report the email","Reply with the card codes","Forward it to all colleagues"],a:1,e:"This is business email compromise. Urgency and secrecy are the giveaways, so always verify requests for money."},
+  {q:"Why is downloading cracked or pirated software risky?",o:["It often contains hidden malware","It is slower","It uses more battery paper","It expires every day"],a:0,e:"Cracks are a popular way to spread viruses and password stealers. Use free official or open-source alternatives."},
+  {q:"You find a USB drive lying in the car park. What should you do?",o:["Plug it into your laptop to see what is on it","Hand it to security or IT without plugging it in","Plug it into your phone","Format it on your computer"],a:1,e:"Attackers leave infected drives on purpose, hoping curious people will use them."},
+  {q:"What should you change first on a new home Wi-Fi router?",o:["The default admin and Wi-Fi passwords","The colour of the lights","Nothing","The brand name"],a:0,e:"Default passwords are public. Anyone nearby could take control of your network if you leave them."},
+  {q:"What is phishing?",o:["Tricking people into giving sensitive information by pretending to be trustworthy","A fishing sport","A speed-up app","A type of firewall"],a:0,e:"Phishing can arrive by email, SMS, calls or social media. The goal is always to make you hand over details."},
+  {q:"Your home smart camera still uses its default password. What is the risk?",o:["Strangers can watch the live feed","There is no risk","The video gets blurry","The battery drains"],a:0,e:"Smart devices are common targets. Change default passwords and update their software."},
+  {q:"Which is a good way to keep children safe online?",o:["Talk openly, set clear rules and use parental controls","Give no guidance","Let them share any information","Allow every app"],a:0,e:"Open conversation works best. Children should feel safe telling an adult when something online upsets them."},
+  {q:"In an online game, a player offers free skins if you share your login or click a link. What should you do?",o:["Share the login","Refuse and report the player","Share it with your friends too","Share only the OTP"],a:1,e:"Free in-game items are a common bait to steal accounts. Never give your login to another player."},
+  {q:"You think your email account has been hacked. What is the right first step?",o:["Ignore it","Change the password from a safe device, turn on 2FA and check recovery options","Delete all your emails","Post about it online"],a:1,e:"Act quickly. Also check forwarding rules and logged-in devices, and warn contacts if the account sent strange messages."},
+  {q:"A QR code sticker at a shop looks pasted over the original one. Why should you be careful?",o:["Fraudsters paste fake QR codes to redirect payments","It always means a discount","Stickers are always official","It is only decoration"],a:0,e:"Check that the receiver’s name on your payment app matches the shop before you pay."},
+  {q:"Is it wise to save your card details on every website?",o:["Yes, always","No. Avoid it on sites you do not fully trust and prefer tokenised or virtual cards","Only on public computers","Yes, and share them with friends"],a:1,e:"The fewer places that store your card, the fewer places that can leak it."},
+  {q:"An OTP message says “Do not share this OTP with anyone, including bank staff”. What does this mean?",o:["Bank staff may ask for it later","Even bank employees will never ask you for it","You can share it over a call","You can share it with family"],a:1,e:"The warning is literal. Anyone asking for an OTP, whoever they claim to be, is a fraudster."},
+  {q:"Someone creates a fake account using your name and photos. What can you do?",o:["Nothing","Use the platform’s report option and file a complaint at cybercrime.gov.in","Tell only your friends","Wait for a TV news report"],a:1,e:"Report impersonation on the platform right away, keep screenshots, and file a complaint if it causes harm."},
+  {q:"Before forwarding a shocking WhatsApp message, what should you do?",o:["Forward it fast","Check trusted news sources or fact-checkers first","Add more drama to it","Send it to every group"],a:1,e:"Fake news spreads because people forward without checking. Pause before you share."},
+  {q:"A message asks you to install an “e-challan” app to pay a traffic fine. What is the safe step?",o:["Install the APK from the message","Check the official government website or app only","Pay through the link in the message","Reply with your bank details"],a:1,e:"Fake e-challan messages carry malicious APK files. Use only official portals to check fines."},
+  {q:"A message says your electricity will be cut tonight unless you call a number and pay. What is the safe response?",o:["Call the number at once","Check with your electricity provider’s official app, website or office","Pay through the link","Share the OTP"],a:1,e:"Bill scams use panic. Real providers do not disconnect supply within hours without prior notice."},
+  {q:"What does a firewall do?",o:["Monitors and blocks suspicious network traffic","Makes the screen brighter","Deletes spam emails","Backs up your data"],a:0,e:"A firewall acts like a security guard at the door of your network or device."},
+  {q:"Is antivirus software alone enough to keep you safe?",o:["Yes, nothing else is needed","No, you still need updates and careful habits","Only on Fridays","Yes, if it is free"],a:1,e:"Antivirus helps, but many scams work by tricking you, which software cannot always catch."},
+  {q:"Your phone is stolen. What should you do first?",o:["Wait a week to see if it returns","Lock it with Find My Device, ask your operator to block the SIM and inform your bank","Only buy a new phone","Post about it on social media"],a:1,e:"Speed matters. A blocked SIM and locked phone stop thieves from using your OTPs and apps."},
+  {q:"What is shoulder surfing?",o:["Someone watching over your shoulder as you type a PIN or password","A type of Wi-Fi","A fast browser","A video game"],a:0,e:"Cover the keypad and stay aware of people around you when you enter a PIN or password."},
+  {q:"What is social engineering?",o:["Manipulating people psychologically so they reveal information or take actions","Building social networks","An engineering degree","Coding with friends"],a:0,e:"Attackers use trust, fear and urgency to get people to bypass their own security."},
+  {q:"Which is a good sign that a request in an email is genuine?",o:["It threatens you","You can independently verify it through an official channel","It asks you to keep it secret","It says act within 10 minutes"],a:1,e:"Threats, secrecy and tight deadlines are scam signs. Verification through a channel you chose is the real test."},
+  {q:"You hear that a website you use has had a data breach. What is the best step?",o:["Do nothing","Change that password, and any other where you reused it, and turn on 2FA","Delete your phone","Wait for more news"],a:1,e:"Breached passwords are tried on other sites straight away. Unique passwords limit the damage."},
+  {q:"What is a digital footprint?",o:["The trail of data you leave online by posting, searching and signing up","A foot scan","A shoe app","A phone case"],a:0,e:"Employers, scammers and strangers can see parts of it. Think before you post, and review privacy settings often."}
+  ];
+
+/* Compact rows: [question, correct answer, wrong 1, wrong 2, wrong 3, explanation] */
+window.addQ=function(rows){rows.forEach(function(r){if(window.BANK.some(function(b){return b.q===r[0];}))return;window.BANK.push({q:r[0],o:[r[1],r[2],r[3],r[4]],a:0,e:r[5]});});};
+addQ([
+["A website asks you to save your password in a shared cyber cafe browser. What should you choose?","Never save it","Save it for next time","Save it only for one day","Email it to yourself","Saved passwords on shared computers can be read by the next user."],
+["Which email sender address looks suspicious?","support@sbi-secure-alerts.xyz","noreply@sbi.co.in","alerts@hdfcbank.com","help@amazon.in","Lookalike domains with odd endings are typical of phishing."],
+["What should you do before you click a shortened link like bit.ly/xyz sent by a stranger?","Avoid it, or preview where it leads","Click, it is short so it is safe","Share it first","Click on a public computer","Short links hide the real destination."],
+["Which information is safe to share with a stranger who calls from your bank?","None of your card, PIN, OTP or CVV details","Your card number only","Your CVV only","Your OTP only","Banks never ask for these details on calls."],
+["What is the CVV number on your card used for?","Online payment authentication, so never share it","Showing your card limit","Showing your branch","Calling customer care","The CVV proves you hold the physical card."],
+["Your friend\u2019s Instagram account suddenly sends you a link saying \u201cIs this you in the video?\u201d. What is it?","A phishing message from a hacked account","A new Instagram feature","A birthday surprise","A company notice","Hacked accounts spread links to steal more logins."],
+["What is social engineering?","Tricking people into giving secrets or access","Building a social media app","Fixing network cables","Encrypting files","Attackers exploit trust and emotions rather than technology."],
+["What does a firewall do?","Filters network traffic to block unwanted connections","Makes your screen brighter","Backs up photos","Increases internet speed","It acts as a gate between your device and the network."],
+["Which is a good habit for your phone apps?","Review and limit app permissions","Allow every permission","Install apps from any link","Disable the lock screen","A torch app has no need for your contacts."],
+["You see a USB pen drive lying on the road. What should you do?","Not plug it into any device","Plug it into your laptop to find the owner","Plug it into your phone","Open its files at home","Dropped drives can carry malware."],
+["What is two-step verification for UPI apps?","UPI PIN plus device or app lock","Using only a PIN of 1111","Sharing the PIN with family","Using a screenshot","More than one check makes theft harder."],
+["How often should you check your bank statements and SMS alerts?","Regularly, so you spot unknown transactions quickly","Once a year","Never","Only when you lose money","Quick reporting of fraud improves the chance of recovery."],
+["You notice an unknown transaction of \u20b9499 from your account. What first?","Call the bank and report it immediately","Ignore small amounts","Wait a week","Post about it online","Small test transactions often come before bigger thefts."],
+["What does \u201cphishing\u201d try to steal?","Passwords, OTPs and card details","Only your phone","Your Wi-Fi router","Your charger","Phishing uses fake messages or pages to trick you."],
+["Which Wi-Fi password is safest for your home router?","A long unique password you changed from default","admin","12345678","The router brand name","Default router passwords are widely known."],
+["What is a VPN mainly used for?","Encrypting your internet traffic on untrusted networks","Making calls cheaper","Speeding up games","Removing viruses","A VPN protects traffic, but it is not a shield against scams."],
+["What is the safest way to dispose of an old phone?","Back up, sign out of accounts, and do a factory reset","Give it away as it is","Sell it with your SIM inside","Throw it in the bin","A reset removes your personal data."],
+["Which of these is personal data that needs protection?","Aadhaar, PAN, address and phone number","Weather","Public news","A recipe","Misused identity data can cause loans and frauds in your name."],
+["What is a strong reason to log out of your accounts on shared devices?","Other users could access your account","It saves electricity","It deletes your emails","It makes the site faster","An open session is an open door."],
+["A pop-up says \u201cYour phone has 5 viruses! Install this cleaner now.\u201d What is it?","A scareware trick","A genuine alert","An update from the maker","A government warning","Scareware frightens people into installing malware."],
+["You get a text with a one-time password you did not request. What does it mean?","Someone may be trying to log in to your account","The bank is giving you a gift","Your phone is broken","Your SIM is new","Do not share it, and change your password."],
+["Which message is most likely a scam?","\u201cYour electricity will be cut tonight unless you pay at this number.\u201d","\u201cYour order has shipped, track in the app.\u201d","\u201cYour OTP is 482910. Do not share.\u201d","\u201cYour bill for this month is ready in the app.\u201d","Urgent threats with a payment demand are classic fraud."],
+["What is the safest way to pay a bill online?","Use the official app or website you typed yourself","Use a link in an SMS","Use a number sent on WhatsApp","Use an unknown QR code","Typing the address yourself avoids fake links."],
+["What is the best use of your date of birth in passwords?","Avoid it","Use it with your name","Use it with your phone number","Use it with 123","Personal details are easy for attackers to guess."],
+["Why is it risky to share your live location publicly?","It shows where you are and when your home is empty","It uses more battery","It slows the phone","It deletes photos","Public locations help stalkers and thieves."],
+["A \u201cbank officer\u201d asks you to move your money to a \u201csafe account\u201d. What is this?","A scam","A normal bank process","An RBI scheme","A tax refund","No bank asks you to transfer money to a safe account."],
+["What is the first thing to do if your social media account is hacked?","Change the password, enable 2FA and report to the platform","Create ten new accounts","Ignore it","Message the hacker nicely","Fast action limits damage."],
+["Which sign shows a safe online shopping site?","Clear contact details, reviews and secure payment options","Only a phone number on WhatsApp","No return policy","Prices far below market","Verify the seller before paying."],
+["What is cash on delivery best for?","Reducing the risk with unknown sellers","Getting free items","Hiding your address","Avoiding GST","You pay only when the item arrives."],
+["What is a good rule for pop-up permission requests such as notifications?","Allow only for sites you trust","Allow always","Allow on all sites","Click without reading","Spam sites use notifications to push scams."],
+["Why should children use parental controls and supervised accounts?","To reduce exposure to harmful content and strangers","To make games slower","To remove ads","To raise screen time","Safe settings protect young users online."],
+["What should you do if you receive a threatening message from a stranger?","Do not reply, save proof and report it","Reply angrily","Delete it without telling anyone","Forward it to friends","Evidence helps the police act."],
+["Which of these is a good backup habit?","Keep one copy on cloud and one on an external drive","Keep photos only on one phone","Never back up","Back up once in five years","Multiple copies survive device loss."],
+["What is a \u201czero-day\u201d?","A software flaw attackers know before a fix exists","A free app day","A phone sale","A password type","Update quickly when patches arrive."],
+["What does end-to-end encryption in a chat app mean?","Only the sender and receiver can read the messages","Everyone can read them","The company edits them","They are deleted instantly","It protects messages, but not from a hacked phone."],
+["What is the danger of clicking \u201cremember me\u201d on a public device?","Others can open your account later","Your account is deleted","Your internet slows","Your battery drains","Public devices should never remember you."],
+["Which password change schedule is wise after a data breach notice?","Change it right away, and everywhere you reused it","Wait for a year","Never change it","Share the new one with friends","Breached passwords are tried on other sites."],
+["What do you do about unknown friend requests from attractive profiles?","Decline them, they may be fake profiles for scams","Accept all","Send money","Share your number","Fake profiles are used for romance and honey-trap scams."],
+["A person you met online asks for money for a \u201cmedical emergency\u201d. What is it likely to be?","A romance or trust scam","A genuine request","A bank offer","A charity drive","Never send money to someone you have not met."],
+["Which is the safest place to find the helpline number of your bank?","The back of your card or the official website","A search ad","A message from a stranger","A forwarded post","Official sources avoid fake numbers."],
+["What is a data breach?","When private data is exposed to unauthorised people","A broken phone screen","A slow network","A new app","Breaches lead to phishing and identity theft."],
+["What should you check before installing a browser extension?","Developer, reviews and permissions","Only the logo","Only the colour","Only the price","Malicious extensions can read what you browse."],
+["Why avoid sharing OTP even with family members on a call?","The caller could be a scammer using your relative\u2019s voice","Family cannot be trusted","OTPs are expensive","OTPs expire in one year","Voice cloning is real."],
+["A QR code sticker on a parking meter asks you to pay. What is the safe step?","Check that it is not a pasted fake before scanning","Scan quickly","Share it with others","Scan from far away","Scammers paste fake QR codes over real ones."],
+["What does an unexpected \u201cpassword reset\u201d email that you did not request suggest?","Someone tried to access your account","The site is celebrating","A free gift","Your phone is full","Do not click the link, go to the site directly."],
+["Which one is a good reason to use a screen privacy guard in public?","Prevents shoulder surfing","Makes screen louder","Increases storage","Saves data","Others may watch you type PINs."],
+["Which of these is a sign your device may have malware?","Sudden battery drain, strange pop-ups or unknown apps","Fresh wallpaper","A new case","A louder ringtone","Unusual behaviour needs a scan and a check of installed apps."],
+["What is the safest way to share a document containing your Aadhaar?","Use masked Aadhaar and send only to verified parties","Post it on social media","Send it to unknown numbers","Print many copies","Masked Aadhaar hides most digits."],
+["What is a good first response to a scam call that has just happened?","Note the number, block it and report on 1930","Call back to argue","Share the number online","Ignore and forget","Reporting helps authorities track patterns."],
+["What does \u201cclick-jacking\u201d trick you into?","Clicking something different from what you see","Typing faster","Opening more tabs","Closing the browser","Hidden layers on a page redirect your clicks."],
+["What is the main danger of pirated software?","It may contain malware","It costs more","It runs slower on purpose","It needs more storage","Cracked software is a popular way to spread viruses."]
+]);
+
+</script>
+<script>
+(function(){
+  var BANK = window.BANK;
+  var L = ["A","B","C","D"];
+  var Q = [], N = 10, seen = [];
+  var i = 0, score = 0, picked = [], locked = false;
+  try{ var sv = JSON.parse(localStorage.getItem("csq-seen")||"[]"); if(Array.isArray(sv)) seen = sv.filter(function(x){return typeof x==="number" && x>=0 && x<BANK.length}); }catch(e){}
+  function saveSeen(){ try{localStorage.setItem("csq-seen", JSON.stringify(seen));}catch(e){} }
+  function shuffle(a){ for(var m=a.length-1;m>0;m--){var r=Math.floor(Math.random()*(m+1)),t=a[m];a[m]=a[r];a[r]=t;} return a; }
+  function buildQuiz(){
+    var all = BANK.map(function(_,x){return x});
+    var fresh = shuffle(all.filter(function(x){return seen.indexOf(x)<0}));
+    var ids = fresh.slice(0,N);
+    if(fresh.length < N){
+      ids = fresh.concat(shuffle(all.filter(function(x){return fresh.indexOf(x)<0}))).slice(0,N);
+      seen = [];
+    }
+    Q = ids.map(function(x){ var b=BANK[x], c=b.o[b.a], o=shuffle(b.o.slice()); return {id:x,q:b.q,o:o,a:o.indexOf(c),e:b.e}; });
+  }
+  function updateSeen(){ $("seenInfo").textContent = "You have seen " + seen.length + " of " + BANK.length + " questions. Every new quiz picks unseen ones first, in a shuffled order."; }
+  document.addEventListener("keydown", function(ev){
+    if($("quiz").classList.contains("hidden") || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var k = {"1":0,"2":1,"3":2,"4":3,"a":0,"b":1,"c":2,"d":3}[String(ev.key).toLowerCase()];
+    if(k !== undefined && !locked) choose(k);
+  });
+  function $(id){return document.getElementById(id)}
+  function show(id){["start","quiz","result"].forEach(function(s){$(s).classList.toggle("hidden", s!==id)}); window.scrollTo(0,0)}
+
+  function render(){
+    var item = Q[i]; locked = false;
+    $("qcount").textContent = "Question " + (i+1) + " of " + Q.length;
+    $("qscore").textContent = "Score: " + score;
+    $("fill").style.width = (i/Q.length*100) + "%";
+    $("qtext").textContent = item.q;
+    $("why").className = "why hidden";
+    $("nextBtn").disabled = true;
+    $("nextBtn").textContent = (i === Q.length-1) ? "See my result" : "Next question";
+    var box = $("opts"); box.textContent = "";
+    item.o.forEach(function(t, k){
+      var b = document.createElement("button");
+      b.className = "opt"; b.type = "button";
+      var m = document.createElement("b"); m.textContent = L[k];
+      var s = document.createElement("span"); s.textContent = t;
+      b.appendChild(m); b.appendChild(s);
+      b.addEventListener("click", function(){choose(k)});
+      box.appendChild(b);
+    });
+  }
+
+  function choose(k){
+    if(locked) return; locked = true;
+    var item = Q[i]; picked[i] = k;
+    if(seen.indexOf(item.id) < 0){ seen.push(item.id); saveSeen(); }
+    var btns = $("opts").children, right = (k === item.a);
+    if(right) score++;
+    for(var n=0;n<btns.length;n++){
+      btns[n].disabled = true;
+      if(n === item.a) btns[n].classList.add("ok");
+      else if(n === k) btns[n].classList.add("bad");
+    }
+    var w = $("why"); w.textContent = "";
+    var st = document.createElement("strong"); st.textContent = right ? "Correct." : "Not quite.";
+    var tx = document.createElement("span"); tx.textContent = item.e;
+    w.appendChild(st); w.appendChild(tx);
+    w.className = "why" + (right ? "" : " no");
+    $("qscore").textContent = "Score: " + score;
+    $("nextBtn").disabled = false;
+    $("nextBtn").focus();
+  }
+
+  function finish(){
+    $("fill").style.width = "100%";
+    var pct = Math.round(score/Q.length*100), badge, msg;
+    var f = score/Q.length;
+    if(f >= 0.9){badge="Cyber Guardian"; msg="Excellent. You spot scams quickly. Share what you know with family, especially elders.";}
+    else if(f >= 0.65){badge="Safety Smart"; msg="Good awareness. Review the questions you missed to close the remaining gaps.";}
+    else if(f >= 0.4){badge="Getting There"; msg="You know the basics, but a few risky habits remain. Read the explanations below and retake the quiz.";}
+    else {badge="Needs Practice"; msg="Do not worry, everyone starts somewhere. Read each explanation carefully and try again.";}
+    $("rBadge").textContent = badge;
+    $("rScore").textContent = score + " / " + Q.length + " (" + pct + "%)";
+    $("rMsg").textContent = msg;
+    var r = $("review"); r.textContent = "";
+    Q.forEach(function(item, n){
+      var ok = picked[n] === item.a;
+      var d = document.createElement("div"); d.className = ok ? "r-ok" : "r-no";
+      var sp = document.createElement("span"); sp.textContent = ok ? "✓" : "✗";
+      var tx = document.createElement("div"); tx.style.border = "0"; tx.style.padding = "0"; tx.style.display = "block";
+      tx.textContent = (n+1) + ". " + item.q + " Answer: " + item.o[item.a];
+      d.appendChild(sp); d.appendChild(tx); r.appendChild(d);
+    });
+    show("result");
+  }
+
+  function startQuiz(){ buildQuiz(); i=0; score=0; picked=[]; show("quiz"); render(); }
+  $("startBtn").addEventListener("click", startQuiz);
+  $("quitBtn").addEventListener("click", function(){ show("start"); updateSeen(); });
+  var lenBtns = document.querySelectorAll(".len");
+  Array.prototype.forEach.call(lenBtns, function(b){ b.addEventListener("click", function(){
+    N = parseInt(b.getAttribute("data-n"), 10);
+    Array.prototype.forEach.call(lenBtns, function(x){ x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
+  }); });
+  updateSeen();
+  $("nextBtn").addEventListener("click", function(){ if(i < Q.length-1){i++;render();} else {finish();} });
+  $("againBtn").addEventListener("click", startQuiz);
+  $("homeBtn").addEventListener("click", function(){ show("start"); updateSeen(); });
+})();
+
+</script>
+</body>
+</html>
